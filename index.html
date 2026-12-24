@@ -135,6 +135,7 @@ button:focus-visible{outline:3px solid var(--senf);outline-offset:3px}
 #menu{position:fixed;inset:0;display:flex;align-items:center;pointer-events:none}
 #menu>div{pointer-events:auto;width:min(47vw,600px);margin-left:max(clamp(20px,5vw,80px),calc(12px + var(--sl)))}
 #menu h1{margin:0;font-size:0}
+#tipp{position:fixed;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);margin:0;padding:5px 20px;font-size:15px;line-height:1.35;font-weight:600;text-align:center;width:max-content;max-width:calc(100vw - 24px);z-index:1}#tipp b{font-weight:800}
 #menu h1 svg{width:100%;height:auto;overflow:visible;display:block}
 #menu .lead{font-size:19px;line-height:1.42;font-weight:700;color:#fff;background:var(--bach);margin:2px 0 16px;padding:14px 20px;border-radius:6px;outline:2px dashed #ffffff8c;outline-offset:-7px}
 .go{background:var(--rot);color:#fff;font-size:23px;padding:13px 30px;box-shadow:0 5px 0 #7d1023;outline:2px dashed #ffffffa6;outline-offset:-7px}
@@ -147,10 +148,10 @@ button:focus-visible{outline:3px solid var(--senf);outline-offset:3px}
 .keys dt{font-family:DynaPuff,sans-serif;font-weight:500}.keys dd{margin:0}
 .touch{display:none}
 @media (pointer:coarse){.mouse{display:none}.touch{display:block}}
-@media (min-aspect-ratio:1/1) and (max-height:520px){#menu h1 svg{width:62%}#menu .lead{font-size:15px;padding:9px 16px;margin-bottom:10px}.keys{margin-top:10px;padding:7px 16px;font-size:14px;gap:1px 12px}.go{font-size:19px;padding:8px 22px}}
-@media (max-aspect-ratio:1/1){#menu{align-items:flex-end}#menu>div{width:auto;margin:0;padding:0 16px calc(18px + var(--sb));flex:1}#menu h1{position:fixed;left:16px;right:16px;top:calc(14px + var(--st));max-width:520px;margin:auto}#menu .lead{font-size:16px;margin-bottom:12px}.go{flex:1 1 100%}.keys{width:auto;margin-top:12px;font-size:15px}.seg{flex:1}.seg button{flex:1}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#tipp{left:auto;right:calc(12px + var(--sr));transform:none;font-size:13px;padding:4px 14px}#menu h1 svg{width:62%}#menu .lead{font-size:15px;padding:9px 16px;margin-bottom:10px}.keys{margin-top:10px;padding:7px 16px;font-size:14px;gap:1px 12px}.go{font-size:19px;padding:8px 22px}}
+@media (max-aspect-ratio:1/1){#menu{align-items:flex-end}#menu>div{width:auto;margin:0;padding:0 16px calc(18px + var(--sb));flex:1}#tipp{top:calc(8px + var(--st));font-size:clamp(11px,3.4vw,15px);padding:4px 11px}#menu h1{position:fixed;left:16px;right:16px;top:calc(42px + var(--st));max-width:520px;margin:auto}#menu .lead{font-size:16px;margin-bottom:12px}.go{flex:1 1 100%}.keys{width:auto;margin-top:12px;font-size:15px}.seg{flex:1}.seg button{flex:1}}
 </style>
-<main id="menu"><div>
+<main id="menu"><p id="tipp" class="tag">Läuft am Laptop und am Handy, <b>am besten in Chrome</b></p><div>
   <h1><svg viewBox="0 0 600 168" role="img" aria-label="Wolle im Wollbach"><g font-family="DynaPuff,sans-serif" font-weight="700" stroke-linejoin="round" stroke-linecap="round"><g font-size="50"><text x="12" y="48" fill="#fff" stroke="#14234a" stroke-width="13" paint-order="stroke">Wolle im</text></g><g font-size="126"><text x="6" y="146" fill="#14234a" stroke="#14234a" stroke-width="24" textLength="588">Wollbach</text><text x="6" y="146" fill="#fff" stroke="#fff" stroke-width="11" textLength="588">Wollbach</text><text x="6" y="146" fill="#c2243b" textLength="588">Wollbach</text><text x="6" y="146" fill="none" stroke="#7d1023" stroke-width="2.4" stroke-dasharray="9 7" textLength="588">Wollbach</text></g></g></svg></h1>
   <p class="lead">Der Scherer hat sich im Kalender vertan: Die ganze Herde friert. Schwimm bis zum Rhein und wirf jedem Schaf einen Pulli zu. Aber Achtung: Am Ufer lauern die vier Wollbacher Fasnachtscliquen.</p>
   <div class="acts"><button class="go" id="go" disabled>Bach wird gestrickt …</button>
@@ -5208,9 +5209,14 @@ async function band(n){if(SND[n]||!OAC)return;if(document.readyState=='loading')
   try{const c=new OAC(1,1,32000),b=await new Promise((ok,no)=>{const q=c.decodeAudioData(u.buffer,ok,no);q?.then?.(ok,no)}),d=b.getChannelData(0);let m=0;for(let i=0;i<d.length;i+=3)m=Math.max(m,Math.abs(d[i]));SND[n]={b,g:1/(m||1)}}catch(e){console.warn('Aufnahme',n,e)}}
 
 /* ───────── Ton: alles live erzeugt ───────── */
-const A={c:null,on:true,init(){if(this.c)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.c=new C;this.out=c.createGain();this.out.gain.value=this.on?.7:0;const k=c.createDynamicsCompressor();k.threshold.value=-16;k.knee.value=14;k.ratio.value=8;k.attack.value=.002;k.release.value=.18;this.out.connect(k).connect(c.destination);this.mus=c.createGain();this.mus.gain.value=.32;this.mus.connect(this.out);
+const A={c:null,on:true,init(){if(this.c)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+   // iPhone: als Medienton abspielen, sonst schweigt das Spiel, wenn das Handy auf lautlos steht
+   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+   const c=this.c=new C(TOUCH?{latencyHint:'balanced'}:{});c.onstatechange=()=>{if(this.c==c&&c.state!='running'&&c.state!='closed'&&this.playing&&!document.hidden&&G?.m=='play')c.resume().catch(()=>{})};this.out=c.createGain();this.out.gain.value=this.on?.7:0;const k=c.createDynamicsCompressor();k.threshold.value=-16;k.knee.value=14;k.ratio.value=8;k.attack.value=.002;k.release.value=.18;this.out.connect(k).connect(c.destination);this.mus=c.createGain();this.mus.gain.value=.32;this.mus.connect(this.out);
    const n=c.sampleRate*2,b=this.nb=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
    const w=c.createBufferSource();w.buffer=b;w.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=.6;this.wg=c.createGain();this.wg.gain.value=.05;w.connect(f).connect(this.wg).connect(this.out);w.start();const w2=c.createBufferSource(),f2=c.createBiquadFilter();w2.buffer=b;w2.loop=true;w2.playbackRate.value=.6;f2.type='lowpass';f2.frequency.value=300;this.fg=c.createGain();this.fg.gain.value=0;this.fp=c.createStereoPanner?c.createStereoPanner():c.createGain();w2.connect(f2).connect(this.fg).connect(this.fp).connect(this.out);w2.start();this.next=c.currentTime+.15;this.beat=0},
+ // Ton hängt: Ausgabe neu aufbauen, die fertigen Klänge bleiben erhalten
+ neu(){const c=this.c,l=!!this.ls;if(this.ls)this.ls.a.onended=null;this.c=this.ls=this.ch=this.rl=null;try{c?.close?.()?.catch?.(()=>{})}catch{}this.init();this.c?.resume?.().catch?.(()=>{});if(l)this.lied(1)},
  mute(m){this.on=!m;if(this.c)this.out.gain.setTargetAtTime(m?0:.7,this.c.currentTime,.03)},
  tone(f,t,l,v,ty='triangle',o={}){const c=this.c;if(!c)return;t=t||c.currentTime;const a=c.createOscillator(),g=c.createGain();a.type=ty;a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+l);if(o.det)a.detune.value=o.det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.at||.006));if(o.sus)g.gain.linearRampToValueAtTime(v*.75,t+l*.82);g.gain.exponentialRampToValueAtTime(.0004,t+l);let n=a;if(o.lp){const q=c.createBiquadFilter();q.type='lowpass';q.frequency.value=o.lp;n.connect(q);n=q}if(o.am){const m=c.createOscillator(),mg=c.createGain(),am=c.createGain();m.frequency.value=o.am;mg.gain.value=.5;am.gain.value=.5;m.connect(mg).connect(am.gain);n.connect(am);n=am;m.start(t);m.stop(t+l+.03)}if(o.vib){const m=c.createOscillator(),mg=c.createGain();m.frequency.value=o.vib;mg.gain.value=f*.05;m.connect(mg).connect(a.frequency);m.start(t);m.stop(t+l+.03)}n.connect(g).connect(o.bus||this.out);a.start(t);a.stop(t+l+.03)},
  noise(l,v,f,o={}){const c=this.c;if(!c)return;const t=(o.t||c.currentTime)+(o.d||0),s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;q.type=o.ty||'bandpass';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+l);q.Q.value=o.q||1;if(!o.at){g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+l)}if(o.at){g.gain.setValueAtTime(.0005,t);g.gain.exponentialRampToValueAtTime(v,t+o.at);g.gain.exponentialRampToValueAtTime(.0005,t+l)}s.connect(q).connect(g).connect(o.bus||this.out);s.start(t,Math.random());s.stop(t+l)},
@@ -5372,7 +5378,7 @@ const best=()=>{try{return JSON.parse(localStorage.getItem('wollbach-best')||'[0
 try{mode=+localStorage.getItem('wollbach-mode')||0}catch{}
 /* ───────── Lenken durch Neigen ───────── */
 // da: Gerät hat den Sensor, frei: Freigabe (null = noch nicht gefragt), a: Neigung, z: Mittelstellung, k: Mitte wird gerade gemessen, grund: warum es Pfeile statt Neigung gibt
-const NEI={da:TOUCH&&'DeviceOrientationEvent'in window,frei:null,grund:'',n:0,a:0,z:0,f:0,th:null,k:null};
+const NEI={da:TOUCH&&'DeviceOrientationEvent'in window,frei:null,grund:'',n:0,a:0,z:0,f:0,l:0,v:0,th:null,k:null};
 const neigt=()=>NEI.da&&NEI.frei!==false;
 // Richtung der Schwerkraft im Handy, daraus die Schräglage des Bildschirms. So stimmt es hoch, quer, aufrecht und flach gehalten
 function neigung(e){if(e.beta==null||e.gamma==null)return;NEI.gut=1;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;lage(-Math.cos(b)*Math.sin(g),Math.sin(b))}
@@ -5385,8 +5391,11 @@ function lage(x,y){const I=NEI,w=((screen.orientation?.angle??window.orientation
   if(I.frei===false&&I.grund=='still'){I.frei=true;I.grund='';neigMitte();zeigNei()}}
 const neigMitte=()=>{NEI.k={t:0,s:0,n:0}};
 function neigLenkt(dt){const I=NEI;if(!I.n){if(G.t>1.6){I.frei=false;I.grund='still';inp.uT=null;zeigNei()}return}
-  if(I.k){I.k.t+=dt;I.k.s+=I.a;I.k.n++;inp.uT=p.u;if(I.k.t>.45){I.z=clamp(I.k.s/I.k.n,-.62,.62);I.f=0;I.k=null}return}
-  I.f+=(I.a-I.z-I.f)*damp(16,dt);const m=clamp((Math.abs(I.f)*57.3-1.2)/(innerHeight>innerWidth?16:18));inp.uT=Math.sign(I.f)*Math.pow(m,1.1)*Math.min(wid(p.s)-.8,8)}
+  if(I.k){I.k.t+=dt;I.k.s+=I.a;I.k.n++;inp.uT=p.u;if(I.k.t>.45){I.z=clamp(I.k.s/I.k.n,-.62,.62);I.f=I.v=0;I.l=I.a-I.z;I.k=null}return}
+  // Ruhige Hand: Zittern wird geglättet, bei einer entschlossenen Bewegung (v) folgt der Filter schnell. Beim Zielen mit dem Finger noch ruhiger
+  const a=I.a-I.z;I.v+=((a-I.l)/dt-I.v)*damp(6,dt);I.l=a;I.f+=(a-I.f)*damp((3.2+17*Math.max(0,Math.abs(I.v)-.12))*(ZUG.id!=null?.6:1),dt);
+  // Erst ab 1,8 Grad, volle Breite bei rund 25 Grad, in der Mitte sanft
+  const m=clamp((Math.abs(I.f)*57.3-1.8)/(innerHeight>innerWidth?23:25));inp.uT=Math.sign(I.f)*Math.pow(m,1.25)*Math.min(wid(p.s)-.8,8)}
 function zeigNei(){document.body.classList.toggle('pfeile',TOUCH&&!neigt());for(const e of document.querySelectorAll('.grund'))e.textContent=NEI.grund=='app'?'Neigen geht in der Claude-App nicht. Öffne das Spiel in Safari oder Chrome, dann lenkst du durch Neigen.':NEI.grund=='artefakt'?'Die Bewegung ist für dieses Artefakt nicht erlaubt. Ändere das im Menü des Artefakts bei den Berechtigungen.':NEI.grund=='nein'?'Der Bewegungssensor ist nicht erlaubt. Schließ die Seite, öffne sie neu und tippe bei der Frage auf „Erlauben“.':'Hier ist der Bewegungssensor gesperrt. Öffne das Spiel über seinen Link in Safari oder Chrome, dann lenkst du durch Neigen.'}
 // In einem Claude-Artefakt erlaubt der Betrachter die Bewegung zuerst dort, danach lädt die Seite neu. Außerhalb gibt es window.claude nicht
 let PE=null,peS='';const imClaude=TOUCH&&!!window.claude?.use,peDa=imClaude?(async()=>{try{const q=await window.claude.use('permissions');if(!q)return;peS=String(await q.state('motion'));PE=q;if(peS=='unavailable'){NEI.frei=false;NEI.grund='app';zeigNei()}}catch(e){console.warn('Bewegung',e)}})():null;
@@ -5516,7 +5525,7 @@ function step(dt){const t=U.uT.value+=dt;frame++;const play=G&&G.m=='play',fin=G
   // Schwimmen
   if(play||fin){const M=MODES[mode];if(play){G.t+=dt;G.cd-=dt;G.inv-=dt;G.stun-=dt;if(G.rush>0)G.rush-=dt;if(G.turbo>0)G.turbo-=dt;if(G.dbl>0)G.dbl-=dt;if(G.diz>0)G.diz-=dt;G.spin=Math.max(0,G.spin-dt*1.2);if((G.streakT-=dt)<0)G.streak=0}
     let want=M.v*(1+.16*p.s/L)+(play?(inp.f?3.4:0)-(inp.b?3.2:0)+(G.turbo>0?6:0):-M.v*.55);if(G.stun>0)want*=.3;if(G.coach!=null&&G.coach<3)want*=.78;p.v+=(want-p.v)*damp(p.air?.5:2.6,dt);if(G.m=='cold')p.v*=Math.exp(-dt*1.5);p.s+=p.v*dt;
-    if(play&&neigt()&&NEI.frei)neigLenkt(dt);let vt=0;if(play){if(inp.uT!=null)vt=clamp((inp.uT-p.u)*7,-9,9);else vt=(inp.r-inp.l)*6.8;if(G.diz>0)vt+=Math.sin(G.t*3.4)*4*Math.min(1,G.diz)}p.vu+=(vt-p.vu)*damp(8,dt);p.u+=p.vu*dt;const lim=Math.min(wid(p.s)-.8,8);if(Math.abs(p.u)>lim){p.u=Math.sign(p.u)*lim;p.vu*=-.25}}
+    if(play&&neigt()&&NEI.frei)neigLenkt(dt);let vt=0;if(play){if(inp.uT!=null)vt=clamp((inp.uT-p.u)*4,-9,9);else vt=(inp.r-inp.l)*6.8;if(G.diz>0)vt+=Math.sin(G.t*3.4)*4*Math.min(1,G.diz)}p.vu+=(vt-p.vu)*damp(play&&inp.uT!=null?14:8,dt);p.u+=p.vu*dt;const lim=Math.min(wid(p.s)-.8,8);if(Math.abs(p.u)>lim){p.u=Math.sign(p.u)*lim;p.vu*=-.25}}
   const wy=hw(p.s)+.07*Math.sin(p.s*.8-t*2.6)+.05*Math.sin(p.u*1.3+p.s*.5-t*1.7)+.08;
   if(p.air){p.vy-=20*dt;p.y+=p.vy*dt;if(p.y<=wy){p.y=wy;p.air=false;p.dip=1;if(p.vy<-7&&play){p.tauch=.95;p.dip=0;G.inv=Math.max(G.inv,.9);A.play('tauch',.9)}burst(hero.position,26,['#ffffff','#8fcaf2','#4f9fe3'],{v:5,up:6.5,r:.16});A.noise(.5,.45,500,{to:1500,q:.5});if(play)G.shake=.35}}
   else if(wy<p.y-.4){p.air=true;p.vy=1.4;if(play)A.noise(.35,.12,700,{to:300})}else p.y+=(wy-p.y)*damp(16,dt);
@@ -5641,7 +5650,7 @@ let hFrom='menu';function help(v){show('help',v);show('menu',!v);if(v){$('help')
 const vib=n=>{if(TOUCH&&A.on)try{navigator.vibrate?.(n)}catch{}};
 let fragt=false;const erst=async f=>{if(fragt)return;A.init();A.c?.resume?.();if(NEI.da&&!NEI.frei){fragt=true;await neigFrei();fragt=false}gross();f()};
 const begin=()=>erst(()=>{show('help',false);start();G.coach=0;G.cu=p.u});
-$('go').onclick=()=>{help(true);if(imClaude)claudeFrei()};$('how').onclick=()=>help(true);$('hGo').onclick=begin;$('hX').onclick=()=>help(false);$('again').onclick=()=>erst(start);$('home').onclick=$('quit').onclick=()=>{A.c?.resume?.();home()};$('resume').onclick=()=>pause(false);zeigNei();$('bP').onclick=()=>pause();$('m0').onclick=()=>setMode(0);$('m1').onclick=()=>setMode(1);$('i1').onclick=()=>setIz(true);$('i0').onclick=()=>setIz(false);setIz(IZ.on);
+$('go').onclick=()=>{if(TOUCH)A.init();help(true);if(imClaude)claudeFrei()};$('how').onclick=()=>help(true);$('hGo').onclick=begin;$('hX').onclick=()=>help(false);$('again').onclick=()=>erst(start);$('home').onclick=$('quit').onclick=()=>{A.c?.resume?.();home()};$('resume').onclick=()=>pause(false);zeigNei();$('bP').onclick=()=>pause();$('m0').onclick=()=>setMode(0);$('m1').onclick=()=>setMode(1);$('i1').onclick=()=>setIz(true);$('i0').onclick=()=>setIz(false);setIz(IZ.on);
 const mute=()=>{A.mute(A.on);$('sOn').style.display=A.on?'':'none';$('sOff').style.display=A.on?'none':''};$('bS').onclick=()=>{mute();$('bS').blur()};
 const KEY={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b'};
 addEventListener('keydown',e=>{if(KEY[e.code]){inp[KEY[e.code]]=1;inp.uT=null;if(G?.m=='play')e.preventDefault()}else if(e.code=='Space'&&G?.m=='play'){e.preventDefault();throwAt(0,0,true)}else if((e.code=='KeyP'||e.code=='Escape')&&!e.repeat)pause(G?.m=='play');else if(e.code=='KeyM'&&!e.repeat)mute()});
@@ -5659,7 +5668,9 @@ size();setMode(mode);
 // Kein Zoomen und kein Gummiband, nur Karten dürfen scrollen
 C.addEventListener('touchstart',e=>{if(G?.m=='play'&&e.cancelable)e.preventDefault()},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest?.('.ov'))e.preventDefault()},{passive:false});for(const e of['gesturestart','dblclick'])document.addEventListener(e,q=>q.preventDefault(),{passive:false});
 // Ton: Handys erlauben ihn erst nach einer Berührung und halten ihn beim Wegwischen an
-const ton=()=>{if(A.c&&A.c.state!='running'&&A.c.state!='closed'&&!document.hidden&&G?.m!='pause')A.c.resume().catch(()=>{})};for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,ton,{passive:true});
+// Läuft die Tonuhr über mehrere Berührungen nicht weiter, hängt die Ausgabe und wird neu gestartet
+let uC=null,uZ=0,uT=0,uH=0,uN=0;const ton=()=>{const c=A.c;if(!c||document.hidden||G?.m=='pause')return;if(c.state!='running'&&c.state!='closed')c.resume().catch(()=>{});
+  const n=performance.now();if(n-uT<700)return;if(c==uC&&c.currentTime==uZ){if(++uH>1&&uN<4){uH=0;uN++;A.neu()}}else uH=0;uC=A.c;uZ=A.c?.currentTime;uT=n};for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,ton,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)A.c?.suspend?.();else{lt=performance.now();acc=cnt=0;ton()}});addEventListener('pagehide',()=>pause());
 // Android: Vollbild beim Losschwimmen, damit die Adressleiste keinen Platz nimmt. Wer es verlässt, wird nicht erneut gefragt
 let voll=TOUCH&&window.top===window;const gross=()=>{const e=document.documentElement;if(!voll||!document.fullscreenEnabled||document.fullscreenElement)return;e.requestFullscreen({navigationUI:'hide'}).then(()=>{if(G?.m=='play')wachen(true)}).catch(()=>{})};document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){voll=false;pause()}});
