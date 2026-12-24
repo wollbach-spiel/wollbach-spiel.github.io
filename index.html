@@ -5563,17 +5563,13 @@ function throwAt(x,y,auto){if(G.m!='play'||G.cd>0)return;if(G.wool<1&&G.rush<=0)
   else{t=aimAt(x,y);if(t){if(t.k=='ring'){const n=tmp.set(0,0,1).applyQuaternion(t.g.quaternion),k=tmp2.copy(t.c).sub(ray.ray.origin).dot(n)/ray.ray.direction.dot(n);P.copy(ray.ray.origin).addScaledVector(ray.ray.direction,k);if(TOUCH)P.lerp(t.c,.5)}else{ray.ray.closestPointToPoint(t.c,P);P.lerp(t.c,.6)}}
     else{const o=ray.ray.origin,d=ray.ray.direction;let q=2;for(;q<90;q+=.5){P.copy(o).addScaledVector(d,q);if(P.y<groundAt(P.x,P.z))break}}}
   schuss(P,t,0)}
-// Wo ist das Ziel in e Sekunden? Rennende Schafe folgen ihrem Weg, alles andere fliegt geradeaus weiter
-function wohin(t,e,o=new V3){const q=t.fl2;if(q&&q.t<q.T){const k=clamp((q.t+e)/q.T),m=k*k*(3-2*k)*.5+k*.5;return o.copy(place(lerp(q.s0,q.s1,m),lerp(q.d0,q.d1,m),t.sd)).add(zo.set(0,1.45,0))}
-  o.copy(t.c);if(t.pv&&!q)o.addScaledVector(t.pv,e);return o}
-const zo=new V3;
 // Abwurf: P Zielpunkt, t Ziel oder nichts, B Bogen in Metern nach rechts
 function schuss(P,t,B){const b=balls.find(b=>!b.on)||balls[0];b.p.copy(hero.position).add(tmp.set(0,1.25,-.3));const dist=Math.min(P.distanceTo(b.p),RANGE),T=clamp(dist/30,.2,1.35);if(P.distanceTo(b.p)>RANGE)P.sub(b.p).setLength(RANGE).add(b.p);
-  if(t){b.z=(b.z||new V3).copy(P).sub(t.c);P.copy(wohin(t,T)).add(b.z)}b.P=(b.P||new V3).copy(P);b.T=T;
+  if(t&&t.pv)P.addScaledVector(t.pv,T);
   b.v.copy(P).sub(b.p).divideScalar(T);b.v.y+=.5*GRAV*T;b.dr=B||0;b.k??=new V3;b.k.set(0,0,0);if(B){const l=Math.hypot(b.v.x,b.v.z)||1;b.k.set(-b.v.z/l,0,b.v.x/l);b.v.addScaledVector(b.k,4*B/T);b.k.multiplyScalar(-8*B/(T*T))}b.on=true;b.age=0;b.fade=1;b.t0=t;if(t)t.aim=1;b.c=G.next;b.h.length=0;b.m.visible=b.t.visible=true;b.m.material.color.set(YARN[b.c][0]);b.t.material.color.set(YARN[b.c][0]);
   G.next=(G.next+1)%6;$('ball').style.color=YARN[G.next][0];if(G.rush<=0){G.wool--;G.warm=Math.max(0,G.warm-STRICH);G.heiss=Math.max(0,G.heiss-18)}G.thrown++;G.cd=.19;G.toss=1;A.noise(.16,.16,900,{to:2400});A.tone(300,0,.12,.07,'sine',{to:620})}
 /* ───────── Ziehwurf: Richtung des Fingers ist die Wurfrichtung, Zuglänge die Weite, ein Bogen gibt Drall ───────── */
-const ZUG={id:null,x0:0,y0:0,x:0,y:0,b:0,w:null,P:[]},zv=new V3,zw=new V3,zq=new V3,zr2=new V3,NP=16;
+const ZUG={id:null,x0:0,y0:0,x:0,y:0,b:0,w:null,P:[]},zv=new V3,zw=new V3,NP=16;
 // Bogen aus der letzten Fingerbewegung: wer ruhig zielt, wirft gerade
 function drall(){const n=performance.now(),P=ZUG.P.filter(q=>q[2]>n-600);if(P.length<4)return 0;const a=P[0],z=P.at(-1),x=z[0]-a[0],y=z[1]-a[1],c=Math.hypot(x,y);if(c<Math.min(innerWidth,innerHeight)*.1)return 0;let m=0;for(const q of P){const d=((q[1]-a[1])*x-(q[0]-a[0])*y)/c;if(Math.abs(d)>Math.abs(m))m=d}const k=m/c;return Math.sign(k)*clamp((Math.abs(k)-.055)*1.1,0,.21)}
 // Wohin fliegt es gerade? Richtung über den Bildschirm auf das Wasser gerechnet, dazu eine Zielhilfe
@@ -5596,7 +5592,7 @@ function zugLos(){if(!G||G.m!='play')return;
 const zp=[['#14234a',1.55],['#ffffff',1]].map(([c,s],i)=>{const m=new THREE.InstancedMesh(new THREE.CircleGeometry(1,12),new THREE.MeshBasicMaterial({color:c,depthTest:false,depthWrite:false,transparent:true,opacity:.95,fog:false}),NP);m.userData.s=s;m.renderOrder=50+i;m.frustumCulled=false;m.visible=false;m.layers.set(1);scene.add(m);return m}),
   zr=['#14234a','#ffc23d'].map((c,i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(i?.86:.8,i?1:1.06,40),new THREE.MeshBasicMaterial({color:c,depthTest:false,depthWrite:false,transparent:true,opacity:.95,fog:false,side:THREE.DoubleSide}));m.renderOrder=52+i;m.visible=false;m.layers.set(1);scene.add(m);return m});
 function zugZeig(t){const z=G?.m=='play'&&ZUG.id!=null?zugZiel():null;for(const m of[...zp,...zr])m.visible=!!z;if(!z)return;
-  const a=zv.copy(hero.position).setY(hero.position.y+1.25),d=Math.min(z.P.distanceTo(a),RANGE),T=clamp(d/30,.2,1.35),P=z.t?wohin(z.t,T,zw):zw.copy(z.P);const vx=(P.x-a.x)/T,vz=(P.z-a.z)/T,vy=(P.y-a.y)/T+.5*GRAV*T,l=Math.hypot(vx,vz)||1,rx=-vz/l,rz=vx/l,far=2*Math.tan(cam.fov*Math.PI/360)/innerHeight,c=col(z.t?'#ffc23d':'#ffffff');zp[1].material.color.copy(c);zr[1].material.color.copy(c);
+  const a=zv.copy(hero.position).setY(hero.position.y+1.25),d=Math.min(z.P.distanceTo(a),RANGE),T=clamp(d/30,.2,1.35),P=zw.copy(z.P);if(z.t?.pv)P.addScaledVector(z.t.pv,T);const vx=(P.x-a.x)/T,vz=(P.z-a.z)/T,vy=(P.y-a.y)/T+.5*GRAV*T,l=Math.hypot(vx,vz)||1,rx=-vz/l,rz=vx/l,far=2*Math.tan(cam.fov*Math.PI/360)/innerHeight,c=col(z.t?'#ffc23d':'#ffffff');zp[1].material.color.copy(c);zr[1].material.color.copy(c);
   for(let i=0;i<NP;i++){const e=(i+1)/(NP+.6)*T,k=4*z.B*e/T*(1-e/T);tmp.set(a.x+vx*e+rx*k,a.y+vy*e-.5*GRAV*e*e,a.z+vz*e+rz*k);const s=tmp.distanceTo(cam.position)*far*(4.6-i*.12);for(const m of zp){tm4.compose(tmp,cam.quaternion,tmp2.setScalar(s*m.userData.s));m.setMatrixAt(i,tm4)}}for(const m of zp)m.instanceMatrix.needsUpdate=true;
   for(const m of zr){m.position.copy(P);if(z.t){m.quaternion.copy(cam.quaternion);m.scale.setScalar(Math.max(z.t.r+.25,P.distanceTo(cam.position)*far*17)*(1+.06*Math.sin(t*9)))}else{m.position.y-=.2;m.quaternion.copy(cam.quaternion);m.rotateX(-1.05);m.scale.setScalar(Math.max(.8,P.distanceTo(cam.position)*far*24))}}}
 const tm4=new M4;
@@ -5695,7 +5691,7 @@ function step(dt){const t=U.uT.value+=dt;frame++;const play=G&&G.m=='play',fin=G
   if(frame%8==1||frame<4||Math.abs(p.s-(step.cs||0))>12){cull();step.cs=p.s}
 
   // Knäuel
-  for(const b of balls){if(b.on){b.age+=dt;const k=Math.ceil(dt/.012);for(let i=0;i<k&&b.on;i++){const e=dt/k;if(b.t0&&!b.t0.hit&&!b.t0.gone){const re=b.T-b.age+(k-i)*e;if(re>.06){const w=wohin(b.t0,re,zq).add(b.z);zr2.copy(w).sub(b.P).clampLength(0,2.4);b.P.add(zr2);b.v.addScaledVector(zr2,1/re)}}b.v.y-=GRAV*e;b.v.addScaledVector(b.k,e);b.p.addScaledVector(b.v,e);for(const o of W.T)if(!o.hit&&(o.k!='zug'||train.visible&&o.g.parent.visible)&&b.p.distanceToSquared(o.c)<(o.r+.1)**2){b.on=false;score(o,b);break}
+  for(const b of balls){if(b.on){b.age+=dt;const k=Math.ceil(dt/.012);for(let i=0;i<k&&b.on;i++){const e=dt/k;b.v.y-=GRAV*e;b.v.addScaledVector(b.k,e);b.p.addScaledVector(b.v,e);for(const o of W.T)if(!o.hit&&(o.k!='zug'||train.visible&&o.g.parent.visible)&&b.p.distanceToSquared(o.c)<(o.r+.1)**2){b.on=false;score(o,b);break}
         if(b.on&&IZ.on&&IZ.g?.visible&&b.age>.12&&b.p.distanceToSquared(IZ.c)<1){b.on=false;if(b.t0)b.t0.aim=0;G.wool=Math.min(30,G.wool+1);G.warm=Math.min(100,G.warm+STRICH);pop(IZ.c,'Wuff!\nDer Dackel gibt dir die Wolle zurück','g');IZ.wuff=0;wuff()}
         for(const h of hz)if(b.on&&(h.k=='fass'||h.k=='klette'&&h.land)&&b.p.distanceToSquared(h.m.position)<(h.r+.45)**2){b.on=false;G.hits++;const n=addS(100);pop(h.m.position,`Weg damit! +${n}`,'g');burst(h.m.position,18,h.k=='fass'?['#a86c3e','#7a3fb0']:['#8cc63f','#cfe88a'],{v:4,up:5});A.noise(.2,.3,300);drop(h)}
         if(b.on&&(b.p.y<groundAt(b.p.x,b.p.z)||b.age>3)){b.on=false;if(b.t0)b.t0.aim=0;const wet=Math.abs(b.p.x-cx(-b.p.z))<wid(-b.p.z);burst(b.p,8,wet?['#fff','#8fcaf2']:[YARN[b.c][0]],{v:2.5,up:3.5,r:.1});if(G.combo>1)pop(b.p,'Serie weg','r');G.combo=0;A.noise(.14,.12,wet?700:300)}}
