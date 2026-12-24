@@ -10,7 +10,7 @@ Zum Ändern:
 - Bilder und Schriften stehen als base64 im Text, die Lieder ganz am Ende (ton-lied, ton-chor). Nicht anfassen, nicht kürzen.
 - Nie die ganze Datei neu schreiben. Nur die betroffene Stelle suchen und ersetzen, danach im Browser testen.
 - Zum Testen vor dem Laden window.__WOLLBACH_TEST=true setzen: dann läuft nichts von selbst, und window.T steuert das Spiel (T.start, T.step, T.render).
-- Stellschrauben: MODES (Tempo, Kälte), STRICH (Wärme je Wurf), neigLenkt (Neigung), zugZiel und drall (Ziehwurf), buildRun (Strecke), WEIRS, BRIDGES, FREI (Bauplätze im Dorf), WOW.plan (Überraschungen), feiert (Konfetti statt Angriff).
+- Stellschrauben: MODES (Tempo, Kälte), STRICH (Wärme je Wurf), neigLenkt (Neigung), zugZiel und drall (Ziehwurf), buildRun (Strecke), BOGEN (Kurven auf die Höhepunkte zu), BLICK (Blickschwenk), WEIRS, BRIDGES, FREI (Bauplätze im Dorf), WOW.plan (Überraschungen), feiert (Konfetti statt Angriff).
 -->
 <title>Wolle im Wollbach</title>
 <meta name="claude:search" content="Ein 3D-Browserspiel in Three.js: Ein Schaf schwimmt den Wollbach bei Kandern hinunter bis in den Rhein, sammelt Wolle und wirft Knäuel auf frierende Schafe, Zielscheiben und vier Fasnachtscliquen, die mit Riesenlöffel, Feuer, Korken und Kletten angreifen. Die schwarze Dampflok der Kandertalbahn fährt pfeifend mit, im Ort spielt das Badnerlied. Gestrickte Figuren in einer natürlichen Landschaft mit fließendem, spiegelndem Wasser, dazu eine bebilderte Erklärung. Arcade-Wurfspiel und Runner mit Punkten, Serien und Bestwert, für Maus, Tastatur oder Touch.">
@@ -4569,9 +4569,13 @@ const L=1980, WEIRS=[[215,2.2],[475,2.8],[735,2],[1205,2.6],[1505,2.4],[1798,2.6
 const DORFRUHE=s=>1-.2*sm(645,700,s)*(1-sm(1120,1185,s));
 const BRIDGES=[[300,'steg'],[560,'steg'],[622,'strasse'],[1177,'bahn'],[1765,'strasse']];
 // kleine Holzstege: [Stelle], Izzy wechselt darüber die Seite; CHOR = Platz des Gesangvereins
-const STEGE=[92,256,352,505,688,968,1142,1255,1332,1425,1605],CHOR=868;
+const STEGE=[92,256,352,505,688,1014,1142,1255,1332,1425,1605],CHOR=868;
 const zettel=f=>{const K=new Float64Array(16).fill(NaN),V=new Float64Array(16);return s=>{const i=(s*32)&15;if(K[i]===s)return V[i];const v=f(s);K[i]=s;V[i]=v;return v}};
-const cx=zettel(s=>{const k=(1-.5*sm(600,700,s))*(1-.35*sm(1180,1260,s))*(1-sm(1780,1910,s));return k*(13*Math.sin(s*.0115)+6.5*Math.sin(s*.027+1.3)+2.4*Math.sin(s*.061))});
+// Bögen [Stelle, Ausschlag; rechts ist plus]: Der Bach schwimmt auf jeden Höhepunkt zu und biegt erst kurz davor ab.
+// Reihenfolge: Start, Kreiterhof, Pause, Pause, Kühe, Pferde, Pause, Pause, Halle, Rathaus, Kirche, Hofladen, Krone, Sportplatz, Viadukt
+const BOGEN=[[75,0],[129.5,12.6],[210,-10],[333,13.4],[432.5,-12.4],[516,11],[573.5,-3],[614,4],[677,-12.8],[791,19.2],[902,-11.4],[962,5.4],[1010,-7],[1071,10.2],[1180,-10.3]];
+const cx=zettel(s=>{const k=(1-.5*sm(600,700,s))*(1-.35*sm(1180,1260,s))*(1-sm(1780,1910,s)),w=sm(20,75,s)*(1-sm(1165,1290,s)),frei=w<1?k*(13*Math.sin(s*.0115)+6.5*Math.sin(s*.027+1.3)+2.4*Math.sin(s*.061)):0;if(!w)return frei;
+  let i=0;while(i<BOGEN.length-2&&s>BOGEN[i+1][0])i++;const[a,x]=BOGEN[i],[b,y]=BOGEN[i+1];return lerp(frei,lerp(x,y,(1-Math.cos(Math.PI*clamp((s-a)/(b-a))))/2),w)});
 const dcx=s=>(cx(s+.5)-cx(s-.5)), yaw=s=>-Math.atan(dcx(s));
 const hw=zettel(s=>{let y=-s*.018;for(const[a,d]of WEIRS){if(s<=a)break;y-=s>=a+1.8?d:d*sm(a,a+1.8,s)}return y});
 const hs=zettel(s=>{let y=-s*.018;for(const[a,d]of WEIRS){if(s<=a-1)break;y-=s>=a+15?d:d*sm(a-1,a+15,s)}return y});
@@ -4774,7 +4778,7 @@ const hinBox=(x,z,rot,w,d,ox,oz,n)=>{const m=Math.min(w,d),r=Math.min(.5,m/2),c=
   if(m>2)for(let k=Math.ceil((Math.max(w,d)-m)/m*2)+1,i=0;i<k;i++){const q=k>1?(i/(k-1)-.5)*(Math.max(w,d)-m):0;at(w>d?q:0,w>d?0:q,m*.47)}};
 let GATE,SHIP;const CHO={g:null,s:[],a:[],d:null,k:0};const z4=s=>s>1220&&s<1810;const spin=[],TX=[];let bell=null;const DORF=[];let RZ=0;const text=(w,h,f)=>{const c=cv(w,h,f),x=tex(c);TX.push(()=>{const g=c.getContext('2d');g.clearRect(0,0,w,h);f(g,w,h);x.needsUpdate=true});return x};
 // Bauplätze im Tal: [von, bis, d von, d bis, Seite]. FREI: weder Baum noch Gras noch Reben, OFFEN: nur keine Bäume
-const FREI=[[137,167,3.8,26,1],[690,717,5,28,-1],[802,817.5,9.8,24,1],[817.5,836,4.2,24,1],[908,940,3.7,24,-1],[976,994,4.2,24,1],[1073,1104,4.8,27,1],[1106,1130,5.6,21,1],[679,693,30.5,42,1],[650,656,3.4,7,-1],...[[677,-1],[792,-1],[955,1],[1010,-1],[815,1]].map(([s,k])=>[s-2.6,s+2.6,4.4,9.4,k])],OFFEN=[[441,471,4,22,-1],[522,548,4,22,1],[802,840,3,30,1],[638,695,10,48,1]];
+const FREI=[[137,171,3.8,26,1],[689,718,5,28,-1],[799,817.5,9.8,24,1],[817.5,848,4.2,24,1],[906,941,3.7,24,-1],[974,998,4.2,24,1],[1071,1108,4.8,27,1],[1106,1133,5.6,21,1],[679,693,30.5,42,1],[650,656,3.4,7,-1],...[[677,-1],[792,-1],[955,1],[1010,-1],[815,1]].map(([s,k])=>[s-2.6,s+2.6,4.4,9.4,k])],OFFEN=[[441,471,4,22,-1],[522,548,4,22,1],[798,850,3,30,1],[638,695,10,48,1],...[[60,-1],[95,1],[398,1],[430,-1],[455,1]].map(([s,k])=>[s-8,s+8,9,26,k])];
 // Dorfgebiet: links hören die Häuser vor dem Sportplatz auf
 const imDorf=(s,sd)=>s>650&&s<(sd<0?1072:1145),SCHILDER=[];
 const liegt=(L,q)=>{const s=-q.z,u=q.x-cx(s),d=Math.abs(u)-wid(s),k=Math.sign(u);return L.some(f=>k==f[4]&&s>f[0]&&s<f[1]&&d>f[2]&&d<f[3])},frei=e=>!liegt(FREI,e.p);
@@ -4844,7 +4848,7 @@ const liegt=(L,q)=>{const s=-q.z,u=q.x-cx(s),d=Math.abs(u)-wid(s),k=Math.sign(u)
     P.push([box(.7,1.6,.7),'#a4503f',{p:[w*.22,h+w*.55,d*.2]}]);return bake(P)};
   const H=[house(6.4,3.6,8,'#fff4df','#b5402f','#7a4a2e','#2f6b45'),house(5.6,4.4,7,'#ffe2b8','#9c3a34','#6d4330','#1d5ca6'),house(7,3.2,9,'#f6d3c4','#7f4a3a','#ffffff','#c2243b')];
   const HG=[[6.6,8.4],[5.8,7.4],[7.2,9.4]],put=(m,s,d,sd,rot=0,sink=0,bx=[])=>{const p=place(s,d,sd);for(const[w,t,ox,oz]of bx)hinBox(p.x,p.z,yaw(s)+rot,w,t,ox||0,oz||0,'haus');m.position.set(p.x,p.y-sink,p.z);m.rotation.y=yaw(s)+rot;scene.add(m);return m};
-  let k=0;for(let s=656;s<1064;s+=15.5)for(const sd of[-1,1]){if(sd<0?s>680&&s<725||s>838&&s<884||s>897&&s<946||s>1012&&s<1048:s<660||s>690&&s<839||s>938)continue;put(mesh(H[k%3]),s+r()*5,13+r()*3.5,sd,sd*(Math.PI/2+(r()-.5)*.3),.2,[HG[k++%3]])}
+  let k=0;for(let s=656;s<1064;s+=15.5)for(const sd of[-1,1]){if(sd<0?s>680&&s<725||s>838&&s<884||s>897&&s<946||s>1012&&s<1048:s<660||s>690&&s<851||s>938)continue;put(mesh(H[k%3]),s+r()*5,13+r()*3.5,sd,sd*(Math.PI/2+(r()-.5)*.3),.2,[HG[k++%3]])}
   for(const[s,sd]of[[60,-1],[95,1],[398,1],[430,-1],[455,1]])put(mesh(H[k%3]),s,17,sd,sd*1.4,.6,[HG[k++%3]]);
   // Mühle mit Rad
   const mill=house(8,4.6,10,'#fff4df','#8d4636','#6d4330','#1d5ca6');put(mesh(mill),716,8,1,Math.PI/2,.2,[[8.2,10.4]]);
@@ -5069,7 +5073,7 @@ const liegt=(L,q)=>{const s=-q.z,u=q.x-cx(s),d=Math.abs(u)-wid(s),k=Math.sign(u)
     const br=o.add(mensch({i:6,haar:'#6b3d22',k:ST,weit:.62,o:ST,lang:0,lg:1,a:[[.2,1.4,.42],[.42,1.3,.2]],x:[[new THREE.ConeGeometry(.5,1.5,10,1,true),'#ffffff',{p:[0,1.45,-.24],s:[.8,1,.5]},.01],[new THREE.TorusGeometry(.2,.05,5,12),'#f3a6bf',{p:[0,2.13,-.02],r:[Math.PI/2,0,0]},.01],[sph(.15,7),'#e8506a',{p:[-.2,1.45,.5]},.01],[sph(.1,6),'#ffffff',{p:[-.1,1.5,.56]},.01],[sph(.1,6),'#f3a6bf',{p:[-.3,1.52,.54]},.01]]})),bm=o.add(mensch({i:0,o:'#20263a',u:'#20263a',a:[[.42,1.3,.2],HOCH],x:[[box(.16,.42,.05),'#ffffff',{p:[0,1.38,.235]},.01],[box(.05,.3,.07),'#c2243b',{p:[0,1.36,.24]},.01],[sph(.06,6),'#e8506a',{p:[-.17,1.46,.24]},.01]]}));br.scale.setScalar(1.12);bm.scale.setScalar(1.14);const y=h(0,7.4)+.12;br.position.set(-.42,y,7.4);bm.position.set(.42,y,7.4);
     leben(897,933,(t,dt)=>{const k=G&&G.hoch>0;if(k)G.hoch-=dt;br.rotation.z=Math.sin(t*2.2)*.05;bm.rotation.z=Math.sin(t*2.2+.4)*.05;br.position.y=y+Math.abs(Math.sin(t*(k?6:2.2)))*(k?.3:.05);bm.position.y=y+Math.abs(Math.sin(t*(k?6:2.2)+1))*(k?.3:.05);if(Math.random()<dt*(k?16:5))burst(tmp.set(o.X((Math.random()-.5)*2,7.4),o.g.position.y+y+2.8,o.Z(0,7+Math.random()*3)),1,['#ffffff','#f3a6bf','#e8506a'],{v:1.4,up:2.5,g:3.2,r:.1,l:1.9});ruf(o,0,3.6,7.4,['Ja, ich will!','Hoch lebe das Brautpaar!','Küssen! Küssen!'],923)})}
   // ── Hof mit Hofladen
-  {const o=ort(985,12.5,1),{h}=o,F=o.hoch(-6,6,-9,0)+.03,P=[],HO='#8a5a38';
+  {const o=ort(985,12.8,1,.5),{h}=o,F=o.hoch(-6,6,-9,0)+.03,P=[],HO='#8a5a38';
     // Bauernhaus und Scheune
     P.push(setz(gebacken([[box(7,5,8.6),'#fff1d8',{p:[0,1.6,0]},1],[gable(7,4,8.6),HO,{p:[0,4.1,0]},1.6],...roof(7,4,8.8,4.1,'#8d4636'),...[-2.1,2.1].flatMap(x=>[...fenster(x,2.2,4.33,1,1.25,{r:'#ffffff',l:'#2f7d4f'}),...blumen(x,1.45,4.5,1.3)]),...fenster(0,5.4,4.33,1,1.1,{r:'#ffffff',l:'#2f7d4f'}),[box(1.3,2.3,.2),'#2f7d4f',{p:[0,1.15,4.32]},1.6]]),-3.6,F,-4.4));
     P.push([box(6.4,5.4,8),HO,{p:[4,F+1.7,-5]},1.6],[gable(6.4,3.2,8),HO,{p:[4,F+4.4,-5]},1.6],...roof(6.4,3.2,8.2,F+4.4,'#7a5a4c').map(q=>(q[2].p[0]+=4,q[2].p[2]=-5,q)),[box(3.4,3.5,.14),'#3a261a',{p:[4,F+1.7,-.97]},.01]);for(const k of[-1,1])P.push([box(1.6,3.5,.12),'#a8764c',{p:[4+k*2.4,F+1.7,-.86]},1.6],stab([4+k*3.1,F+.1,-.78],[4+k*1.7,F+3.3,-.78],.07,'#f4ead2',.01));
@@ -5919,6 +5923,8 @@ function score(t,b){G.hits++;G.combo++;G.bestC=Math.max(G.bestC,G.combo);const x
 const zugOrt=()=>{const q=wagons[0].g.position,d=q.distanceTo(hero.position);return[1/(1+(d/22)**2),(q.x-hero.position.x)/Math.max(12,d)]};
 const pfiff=(k,V,X)=>{const[v,x]=zugOrt();A.whistle(k,V||.55+.45*Math.sqrt(v),X??x);G.steam=G.sl=k?1:4.2;G.duck=Math.max(G.duck||0,k?1.1:4.3)};
 /* ───────── Ein Zeitschritt ───────── */
+// Höhepunkte [Stelle, Seite]: kurz davor dreht sich der Blick ein paar Grad dorthin
+const BLICK=[[152,1],[456,-1],[535,1],[703,-1],[815,1],[925,-1],[985,1],[1098,1]];let blick=0;
 function step(dt){const t=U.uT.value+=dt;frame++;const play=G&&G.m=='play',fin=G&&(G.m=='fin'||G.m=='cold');
   // Schwimmen
   if(play||fin){const M=MODES[mode];if(play){G.t+=dt;G.cd-=dt;G.inv-=dt;G.stun-=dt;if(G.rush>0)G.rush-=dt;if(G.turbo>0)G.turbo-=dt;if(G.dbl>0)G.dbl-=dt;if(G.diz>0)G.diz-=dt;G.spin=Math.max(0,G.spin-dt*1.2);if((G.streakT-=dt)<0)G.streak=0}
@@ -6022,7 +6028,7 @@ function step(dt){const t=U.uT.value+=dt;frame++;const play=G&&G.m=='play',fin=G
   let low=0;for(const[b]of BRIDGES)low=Math.max(low,1-sm(4,15,Math.abs(p.s-3-b)));for(const b of STEGE)low=Math.max(low,1-sm(4,13,Math.abs(p.s-4-b)));const back=por?8.6:7.4,cs=p.s-back;if(!step.y||frame<3)step.y=hw(p.s);step.y+=(Math.max(hw(cs+2),p.y-.4)*.5+p.y*.5-step.y)*damp(5,dt);
   const A1=new V3(cx(cs)+p.u*.8,step.y+lerp(por?4.7:4,2.5,low),-cs),L1=new V3(cx(p.s+8)+p.u*.5,step.y+lerp(.9,1.3,low),-(p.s+8));
   const o=CALM?0:Math.sin(t*.25)*.35,r0=por?(G?6.6:5.3):4.6,A0=new V3(hero.position.x+Math.sin(.5+o)*r0,p.y+1.35,hero.position.z-Math.cos(.5+o)*r0),L0=new V3(hero.position.x,p.y+.55,hero.position.z);
-  cam.position.lerpVectors(A0,A1,e);if(e>.02&&e<.98)cam.position.x+=Math.sin(e*Math.PI)*3.2;const gyy=groundAt(cam.position.x,cam.position.z)+.7;if(cam.position.y<gyy)cam.position.y=gyy;tmp.lerpVectors(L0,L1,e);{const I=IZ,z=por&&I.on&&G&&I.g?.visible&&!I.ziel?clamp((I.P.x-tmp.x)/5,-1.3,1.3):0;I.sw=(I.sw||0)+(z-(I.sw||0))*damp(1.3,dt);tmp.x+=I.sw*.105*e*tmp.distanceTo(cam.position)}
+  cam.position.lerpVectors(A0,A1,e);if(e>.02&&e<.98)cam.position.x+=Math.sin(e*Math.PI)*3.2;const gyy=groundAt(cam.position.x,cam.position.z)+.7;if(cam.position.y<gyy)cam.position.y=gyy;tmp.lerpVectors(L0,L1,e);{const I=IZ,z=por&&I.on&&G&&I.g?.visible&&!I.ziel?clamp((I.P.x-tmp.x)/5,-1.3,1.3):0;I.sw=(I.sw||0)+(z-(I.sw||0))*damp(1.3,dt);let q=0;if(G)for(const[s,k]of BLICK)q+=k*sm(66,46,s-p.s)*sm(10,24,s-p.s);blick+=(clamp(q,-1,1)-blick)*damp(1.5,dt);tmp.x+=clamp(I.sw*.105+blick*(por?.09:.05),-.14,.14)*e*tmp.distanceTo(cam.position)}
   if(G){G.shake=Math.max(0,(G.shake||0)-dt);if(!CALM&&G.shake>0){const q=G.shake*.35;cam.position.x+=Math.sin(t*61)*q;cam.position.y+=Math.sin(t*73)*q}}
   cam.lookAt(tmp);if(G?.diz>0&&!CALM)cam.rotateZ(Math.sin(t*2.3)*.12*Math.min(1,G.diz));cam.fov=lerp(por?52:42,por?74:60,e)+clamp((p.v-9)*.8,0,5)*e;const vo=1-e;if(vo>.01)cam.setViewOffset(innerWidth,innerHeight,por?0:-innerWidth*.23*vo,por?(innerHeight*(G?.25:innerWidth>innerHeight*.52?.072:.13)-oben*.8)*vo:0,innerWidth,innerHeight);else cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld();
   sky.position.copy(cam.position);
