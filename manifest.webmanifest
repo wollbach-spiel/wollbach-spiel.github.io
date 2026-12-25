@@ -1,0 +1,17 @@
+{
+  "name": "Wolle in Wollbach",
+  "short_name": "Wollbach",
+  "description": "Schwimm als Schaf durch den Wollbach und verschenk Pullis.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#8fc6ee",
+  "theme_color": "#1d5ca6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
