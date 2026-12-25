@@ -407,7 +407,7 @@ body.gold #end .card{background:linear-gradient(160deg,#fff9e6,#ffe7a3 55%,#ffd7
     <section><h3>Name, Vollbild und Internet</h3><ul>
       <li>Dein <b>Name</b> bleibt auf diesem Gerät gespeichert. Jeden Namen gibt es in der Bestenliste nur einmal.</li>
       <li><b>Vollbild am iPhone:</b> In Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“. Von dort startet das Spiel ohne Adresszeile. Android und Computer schalten selbst um.</li>
-      <li><b>Kein Internet?</b> Das Spiel läuft weiter. Deine Punkte werden nachgereicht, sobald du wieder online bist, spätestens nach etwa vier Stunden. Am besten startest du mit stabiler Verbindung.</li></ul></section>
+      <li><b>Kein Internet?</b> Das Spiel läuft weiter. Deine Punkte werden nachgereicht, sobald du wieder online bist. Das geht bis vier Stunden nach dem Start der Fahrt.</li></ul></section>
     <section><h3>Geheimnisse <span id="gz"></span></h3><p style="margin:0 0 6px;max-width:none;font-size:15.5px">Überall sind Überraschungen versteckt. Triff sie mit einem Knäuel. Hier stehen die Rätsel dazu:</p><ul id="gl"></ul></section>
   </div>
   <div class="acts"><button class="go" id="iX">Alles klar</button></div>
@@ -7109,7 +7109,7 @@ if('serviceWorker'in navigator&&/\.github\.io$/.test(location.hostname))setTimeo
 {const i=document.querySelectorAll('.lz i');i[0].innerHTML=WELLE;i[1].innerHTML=PFOTE}
 const mute=()=>{A.mute(A.on);$('sOn').style.display=A.on?'':'none';$('sOff').style.display=A.on?'none':''};$('bS').onclick=()=>{mute();$('bS').blur()};
 const KEY={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b'};
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(KEY[e.code]){inp[KEY[e.code]]=1;inp.uT=null;if(G?.m=='play')e.preventDefault()}else if(e.code=='Space'&&G?.m=='play'){e.preventDefault();throwAt(0,0,true)}else if((e.code=='KeyP'||e.code=='Escape')&&!e.repeat)pause(G?.m=='play');else if(e.code=='KeyM'&&!e.repeat)mute()});
+addEventListener('keydown',e=>{if(e.code=='Escape'&&!e.repeat){const z=['bil bX','liga lX','info iX','help hX'].map(q=>q.split(' ')).find(q=>!$(q[0]).hidden);if(z){$(z[1]).click();return}if(!$('ohne').hidden){$('ohne').hidden=true;$('go').focus();return}}if(e.target.tagName=='INPUT')return;if(KEY[e.code]){inp[KEY[e.code]]=1;inp.uT=null;if(G?.m=='play')e.preventDefault()}else if(e.code=='Space'&&G?.m=='play'){e.preventDefault();throwAt(0,0,true)}else if((e.code=='KeyP'||e.code=='Escape')&&!e.repeat)pause(G?.m=='play');else if(e.code=='KeyM'&&!e.repeat)mute()});
 addEventListener('keyup',e=>{if(KEY[e.code])inp[KEY[e.code]]=0});
 addEventListener('blur',()=>{inp.l=inp.r=inp.f=inp.b=0;inp.hold=false});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const C=$('c');
