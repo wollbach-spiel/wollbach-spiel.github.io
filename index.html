@@ -5792,9 +5792,9 @@ const strMat=k=>{const m=new THREE.MeshLambertMaterial({vertexColors:true,side:T
 const starr=L=>{const gs=L.map(([b,parts])=>[b,bake(parts)]),n=gs.reduce((a,[,g])=>a+g.attributes.position.count,0),o=new THREE.BufferGeometry(),si=new Uint16Array(n*4),sw=new Float32Array(n*4);let q=0;for(const[b,g]of gs)for(let i=0;i<g.attributes.position.count;i++,q++){si[q*4]=b;sw[q*4]=1}
   for(const[k,m]of[['position',3],['normal',3],['color',3]]){const a=new Float32Array(n*m);let z=0;for(const[,g]of gs){a.set(g.attributes[k].array,z);z+=g.attributes[k].array.length}o.setAttribute(k,new THREE.BufferAttribute(a,m))}o.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));o.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));return o};
 const glanz=new THREE.MeshPhongMaterial({vertexColors:true,shininess:110,specular:'#a8a8a8'}),EINS=new M4;
-function tier(T){const o=new THREE.Group(),B=T.kn.map(()=>new THREE.Bone());T.kn.forEach(([e,x],i)=>{const q=e<0?[0,0,0]:T.kn[e][1];B[i].position.set(x[0]-q[0],x[1]-q[1],x[2]-q[2]);(e<0?o:B[e]).add(B[i])});o.updateMatrixWorld(true);const sk=new THREE.Skeleton(B),M=[];
+const KNOCHEN=new Set();function tier(T){const o=new THREE.Group(),B=T.kn.map(()=>new THREE.Bone());T.kn.forEach(([e,x],i)=>{const q=e<0?[0,0,0]:T.kn[e][1];B[i].position.set(x[0]-q[0],x[1]-q[1],x[2]-q[2]);(e<0?o:B[e]).add(B[i])});o.updateMatrixWorld(true);const sk=new THREE.Skeleton(B),M=[];
   for(const[g,m,k]of T.netze){const e=new THREE.SkinnedMesh(g,m);e.bind(sk,EINS);e.boundingSphere=T.kugel;e.castShadow=!k;e.receiveShadow=true;if(k)e.layers.set(1);o.add(e);M.push(e)}
-  o.userData={B,M,sk};return o}
+  o.userData={B,M,sk};KNOCHEN.add(sk);return o}
 const winkel=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 await lade(64);
 /* ───────── Schafe ───────── */
@@ -6564,7 +6564,7 @@ const GAG=(()=>{const kopf=(y,z,m)=>[[sph(.27,10),'#3a3038',{p:[0,y,z],s:[1,.95,
       if(play&&!x.r&&ds<40&&ds>3&&x.q>.5&&t>RZ){x.r=1;RZ=t+3.4;pop(tmp.copy(x.c).setY(P.y+x.y+2.4),x.a.R,'g',3)}if(x.aus||ds<-15&&x.n!='schnecke'||ds>95||x.n=='schnecke'&&(ds>52||x.h>4&&x.h<90)){x.weg=1;x.g.visible=false;x.c.set(0,-999,0)}}};
   return{plan,lauf,weg,D,holen,get X(){return X}}})();
 
-function buildRun(seed){if(W){scene.remove(W.g);W.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.sk)o.userData.sk.dispose()})}
+function buildRun(seed){for(const k of KNOCHEN)k.dispose();KNOCHEN.clear();if(W){scene.remove(W.g);W.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.sk)o.userData.sk.dispose()})}
   const r=rng(seed),g=new THREE.Group(),T=[],O=[],F=[];W={g,T,O,F};scene.add(g);
   const nearW=(s,a,b)=>WEIRS.some(([w])=>s>w-a&&s<w+b);
   // Cliquen am Ufer, alle greifen an
