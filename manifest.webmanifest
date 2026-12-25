@@ -1,7 +1,7 @@
 {
-  "name": "Wolle im Wollbach in Wollbach",
-  "short_name": "Wollbach",
-  "description": "Schwimm als Schaf durch den Wollbach und verschenk Pullis.",
+  "name": "Wolli im Wollbach in Wollbach",
+  "short_name": "Wolli",
+  "description": "Schwimm mit Wolli, dem Schaf, durch den Wollbach und verschenk Pullis.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
